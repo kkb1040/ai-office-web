@@ -192,8 +192,11 @@ code {
 .hint { padding: 0 16px 6px; }
 
 .thread { padding: 6px 16px 12px; display: flex; flex-direction: column; gap: 10px; }
-/* 입력창이 화면 아래에 붙어 있어도 마지막 말풍선이 가려지지 않게 여백을 둡니다 */
-.thread.room { padding-bottom: 230px; }
+/* 입력
+
+창이 화면 아래에 붙어 있어도 마지막 말풍선이 가려지지 않게 여백을 둡니다 */
+.thread.room { padding-bottom: 16px; }
+#panel-room { padding-bottom: 250px; }
 .empty { color: var(--muted); font-size: 13.5px; text-align: center; padding: 26px 10px; }
 
 /* 말풍선 */
@@ -281,7 +284,16 @@ code {
 }
 
 /* 입력창 */
-.room-composer { margin-top: 6px; position: sticky; bottom: 8px; z-index: 10; }
+/* 입력창: 화면 아래에 고정 (모바일 메신저 방식) */
+.room-composer {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+  width: min(828px, calc(100% - 24px));
+  margin: 0;
+  z-index: 30;
+}
 .mode-toggle {
   display: flex;
   gap: 4px;
@@ -342,7 +354,6 @@ code {
   .topbar { padding-left: max(16px, calc((100vw - 860px) / 2)); padding-right: max(16px, calc((100vw - 860px) / 2)); }
   .tabs, .panel, #setup-card, #signin { max-width: 860px; margin-left: auto; margin-right: auto; }
   .tabs { padding-top: 16px; }
-  .room-composer { max-width: 828px; margin-left: auto; margin-right: auto; }
 }
 
 /* 390px 모바일 */
@@ -357,7 +368,7 @@ code {
   .thread-head { padding: 16px 12px 4px; }
   .hint { padding: 0 12px 6px; }
   .bubble-wrap { max-width: 84%; }
-  .thread.room { padding-bottom: 210px; }
+  #panel-room { padding-bottom: 260px; }
   .bubble { font-size: 13.5px; padding: 8px 11px; }
   .avatar { flex-basis: 26px; width: 26px; height: 26px; font-size: 13px; }
   .primary { padding: 11px 14px; }
