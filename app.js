@@ -12,6 +12,8 @@
   const UNFILLED = /YOUR_|example\.com/i;
   /* ?demo=1 로 열면 서버·로그인 없이 디자인과 흐름만 미리 볼 수 있습니다. */
   const DEMO = new URLSearchParams(window.location.search).has('demo');
+  /* ?tab=room 으로 열면 에이전트 채팅방부터 보입니다. */
+  const INITIAL_TAB = new URLSearchParams(window.location.search).get('tab') === 'room' ? 'room' : 'instr';
 
   const POLL = { instr: 25000, room: 28000 };
 
@@ -26,7 +28,7 @@
   const state = {
     token: sessionStorage.getItem(KEYS.token) || '',
     email: sessionStorage.getItem(KEYS.email) || '',
-    tab: 'instr',
+    tab: INITIAL_TAB,
     mode: sessionStorage.getItem(KEYS.mode) === 'meeting' ? 'meeting' : 'single',
     turns: Number(sessionStorage.getItem(KEYS.turns) || 4),
     clearedBefore: Number(sessionStorage.getItem(KEYS.cleared) || 0),
