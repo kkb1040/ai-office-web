@@ -9,7 +9,7 @@
   const CFG = window.AI_OFFICE_CONFIG || {};
   const RELAY_URL = String(CFG.RELAY_URL || '').trim().replace(/\/+$/, '');
   const CLIENT_ID = String(CFG.GOOGLE_CLIENT_ID || '').trim();
-  const UNFILLED = /YOUR_|example\.com/i;
+  const UNFILLED = /YOUR[-_]|example\.com/i;
   /* ?demo=1 로 열면 서버·로그인 없이 디자인과 흐름만 미리 볼 수 있습니다. */
   const DEMO = new URLSearchParams(window.location.search).has('demo');
   /* ?tab=room 으로 열면 에이전트 채팅방부터 보입니다. */

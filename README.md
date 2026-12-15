@@ -37,6 +37,10 @@ window.AI_OFFICE_CONFIG = {
 
 값이 비어 있으면 화면 위에 무엇을 채워야 하는지 안내 카드가 뜹니다.
 
+**바로 모양 보기:** <https://kkb1040.github.io/ai-office-web/?demo=1> — 로그인·서버 없이 샘플 대화(4턴·6턴 회의, 1회 질문)를 보여 줍니다.
+채팅방부터 열려면 `?demo=1&tab=room`. 실제 화면도 `?tab=room` 으로 채팅방부터 열 수 있습니다.
+`index.html` 은 `styles.css?v=1`, `app.js?v=1` 처럼 버전을 붙여 캐시를 피합니다. 파일을 고치면 `?v=` 숫자만 올려 주세요.
+
 ## 동작 방식
 
 - 로그인: Google Sign-In → 서버가 24시간 세션 토큰 발급 → **sessionStorage** 에만 저장(탭을 닫으면 사라짐).
