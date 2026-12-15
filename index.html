@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111827">
+  <title>AI 비서실 — 피클 AI + 메타 뮤즈</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A4%96%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">🤖</span>
+      <div class="brand-text">
+        <h1>AI 비서실</h1>
+        <p>피클 AI + 메타 뮤즈 · 자동 회의</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span id="conn-dot" class="dot" data-state="idle" title="연결 상태" aria-label="연결 상태"></span>
+      <button id="signout-btn" class="ghost" type="button" hidden>로그아웃</button>
+    </div>
+  </header>
+
+  <!-- 설정 안내: config.js 자리표시자가 남아 있을 때만 보입니다 -->
+  <section id="setup-card" class="card setup" hidden>
+    <h2>⚙️ 마지막 설정 2가지만 채워 주세요</h2>
+    <p>아래 값이 아직 자리표시자(<code>YOUR_…</code>)입니다. <code>config.js</code> 파일만 고치면 바로 동작해요.</p>
+    <ul id="setup-list"></ul>
+    <p class="muted">Google Cloud OAuth <b>웹 애플리케이션</b> 클라이언트 ID와, Render에 배포한 릴레이 서버 주소입니다.</p>
+  </section>
+
+  <!-- 로그인 게이트 -->
+  <section id="signin" class="card signin">
+    <h2>🔐 구글 계정으로 입장</h2>
+    <p class="muted">허용된 구글 계정만 들어올 수 있어요. 세션은 이 탭을 닫으면 사라집니다.</p>
+    <div id="google-button" class="google-button"></div>
+    <p id="signin-error" class="error" hidden></p>
+    <p class="tiny muted">로그인 정보는 <code>sessionStorage</code>에만 저장되고 서버에는 이메일만 남지 않습니다.</p>
+  </section>
+
+  <!-- 본 화면 -->
+  <main id="app" hidden>
+    <nav class="tabs" role="tablist">
+      <button class="tab is-active" role="tab" data-tab="instr" aria-selected="true">📋 비서실 지시</button>
+      <button class="tab" role="tab" data-tab="room" aria-selected="false">💬 에이전트 채팅방</button>
+    </nav>
+
+    <!-- 1) 비서실 지시 -->
+    <section id="panel-instr" class="panel is-active" role="tabpanel">
+      <div class="card composer">
+        <label class="field">
+          <span class="field-label">대상</span>
+          <select id="target-select" class="select">
+            <option value="web">🤝 메타 뮤즈</option>
+            <option value="pickle">🥒 피클 AI</option>
+          </select>
+        </label>
+        <label class="field grow">
+          <span class="field-label">1회 질문</span>
+          <textarea id="instr-input" class="textarea" rows="3" maxlength="4000"
+                    placeholder="한 번 묻고 한 번 답을 받아요. 예: 이번 주 덴티움 업무 우선순위 정리해줘"></textarea>
+        </label>
+        <div class="composer-actions">
+          <span id="instr-status" class="status muted">답변은 25초마다 확인해요</span>
+          <button id="instr-send" class="primary" type="button">보내기</button>
+        </div>
+      </div>
+
+      <div class="thread-head">
+        <h2>지시 내역</h2>
+        <button id="instr-refresh" class="ghost small" type="button">새로고침</button>
+      </div>
+      <div id="instr-thread" class="thread">
+        <p class="empty">아직 보낸 지시가 없어요. 위에서 첫 질문을 보내 보세요.</p>
+      </div>
+    </section>
+
+    <!-- 2) 에이전트 채팅방 -->
+    <section id="panel-room" class="panel" role="tabpanel">
+      <div class="thread-head">
+        <h2>대화방</h2>
+        <div class="head-actions">
+          <span id="room-sync" class="tiny muted">28초마다 동기화</span>
+          <button id="room-clear" class="ghost small" type="button">🧹 정리</button>
+          <button id="room-undo" class="ghost small" type="button" hidden>↩️ 되돌리기</button>
+        </div>
+      </div>
+      <p class="tiny muted hint">정리·되돌리기는 이 화면에서만 적용돼요. 서버 기록은 그대로 남습니다.</p>
+
+      <div id="room-thread" class="thread room">
+        <p class="empty">아직 대화가 없어요. 아래에서 지시를 보내면 피클 AI와 메타 뮤즈가 이어서 답해요.</p>
+      </div>
+
+      <div class="card composer room-composer">
+        <div class="mode-toggle" role="group" aria-label="질문 방식">
+          <button class="mode" type="button" data-mode="single">💬 1회 질문</button>
+          <button class="mode" type="button" data-mode="meeting">🤝 자동 회의</button>
+        </div>
+        <div id="turn-pills" class="pills" hidden>
+          <span class="pills-label">턴 수</span>
+          <button class="pill" type="button" data-turns="4">4턴</button>
+          <button class="pill" type="button" data-turns="6">6턴</button>
+          <button class="pill" type="button" data-turns="8">8턴</button>
+        </div>
+        <div class="room-input-row">
+          <textarea id="room-input" class="textarea" rows="2" maxlength="4000"
+                    placeholder="질문을 입력하세요"></textarea>
+          <button id="room-send" class="primary" type="button">보내기</button>
+        </div>
+        <span id="room-status" class="status muted">1회 질문은 답변 하나만 받아요</span>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
