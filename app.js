@@ -70,7 +70,7 @@
     if (DEMO) return demoResponse(path);
     const method = options.method || 'GET';
     const headers = {};
-    if (state.token) headers.Authorization = `Bearer ${state.token}`;
+    if (state.token && !options.noAuth) headers.Authorization = `Bearer ${state.token}`;
     if (options.body !== undefined) headers['Content-Type'] = 'application/json';
     let response;
     try {
@@ -84,7 +84,7 @@
       setConn('bad');
       throw new Error('서버에 연결하지 못했어요. Render가 잠들었다면 30초쯤 뒤 다시 시도해 주세요.');
     }
-    if (response.status === 401) {
+    if (response.status === 401 && !options.noAuth) {
       signOut('세션이 만료됐어요. 다시 로그인해 주세요.');
       throw new Error('unauthorized');
     }
@@ -199,7 +199,7 @@
   async function onCredential(response) {
     showSigninError('');
     try {
-      const data = await api('/api/auth/google', { method: 'POST', body: { id_token: response.credential } });
+      const data = await api('/api/auth/google', { method: 'POST', body: { id_token: response.credential }, noAuth: true });
       state.token = data.token;
       state.email = data.email;
       sessionStorage.setItem(KEYS.token, data.token);
